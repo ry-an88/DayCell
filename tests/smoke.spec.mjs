@@ -423,3 +423,87 @@ test('focus music: nothing loads from Spotify until connect, then the card drive
   expect(await page.evaluate(() => window.__height)).toBe(352);
   await expect(page.locator('#fcSize')).toHaveText('hide songs');
 });
+
+test('calendar: a new event goes to the calendar, not the notebook, and is saved in the file', async ({ page }) => {
+  await page.goto(APP);
+  await newJournal(page, 'plans');
+  await write(page, 'a normal entry', 'just writing.');
+  const today = await page.evaluate(() => now().date);
+  const tomorrow = await page.evaluate(() => addDays(now().date, 1));
+
+  // + new event opens a calendar.add(...) cell; an empty title doesn't commit
+  await page.click('[data-act="newEvent"]');
+  await expect(page.locator('#eventCell')).toBeVisible();
+  await page.click('[data-act="evCommit"]');
+  await expect(page.locator('#eventCell')).toBeVisible();
+  await page.fill('#eventCell [data-ek="title"]', 'dinner with sam');
+  await page.fill('#eventCell [data-ek="date"]', tomorrow);
+  await page.fill('#eventCell [data-ek="time"]', '19:30');
+  await page.fill('#eventCell [data-ek="end"]', '21:00');
+  await page.fill('#eventCell [data-ek="where"]', 'dishoom');
+  await page.fill('#eventCell [data-ek="note"]', 'book a table');
+  await page.keyboard.press('Shift+Enter');
+
+  // it leaves the notebook: still one entry cell, and the today cell shows what's next
+  await expect(page.locator('#eventCell')).toHaveCount(0);
+  await expect(page.locator('.cell[data-id]')).toHaveCount(1);
+  await expect(page.locator('.evline')).toContainText('dinner with sam');
+
+  // the e key starts another one (all day, today)
+  await page.locator('#nb').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('e');
+  await page.fill('#eventCell [data-ek="title"]', 'call nan');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#eventCell')).toHaveCount(0);
+
+  // saved in a # Calendar section of the journal file
+  await page.waitForTimeout(900);
+  const md = await idbGet(page, 'journal:plans.md');
+  expect(md).toContain('# Calendar');
+  expect(md).toContain(`- ${tomorrow} · 19:30–21:00 — dinner with sam\n  where:: dishoom\n  note:: book a table`);
+  expect(md).toContain(`- ${today} — call nan`);
+  expect(md.indexOf('— a normal entry')).toBeLessThan(md.indexOf('# Calendar'));
+
+  // the calendar drawer opens from the top bar and lists both
+  await page.click('#calBtn');
+  await expect(page.locator('#calDrawer')).toBeVisible();
+  await expect(page.locator('.cev')).toHaveCount(2);
+  await expect(page.locator(`[data-cday="${today}"]`)).toHaveClass(/today/);
+  // edit one from the drawer
+  await page.locator('.cev', { hasText: 'call nan' }).click();
+  await expect(page.locator('#calDrawer')).toBeHidden();
+  await page.fill('#eventCell [data-ek="time"]', '18:00');
+  await page.click('[data-act="evCommit"]');
+  await page.keyboard.press('c');
+  await expect(page.locator('.cev', { hasText: 'call nan' }).locator('.tm')).toHaveText('18:00');
+  // delete one, then undo
+  await page.locator('.cev', { hasText: 'call nan' }).locator('[data-cact="del"]').click();
+  await expect(page.locator('.cev')).toHaveCount(1);
+  await page.click('#toast button');
+  await expect(page.locator('.cev')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#calDrawer')).toBeHidden();
+
+  // and it survives a reload
+  await page.reload();
+  await page.click('#calBtn');
+  await expect(page.locator('.cev')).toHaveCount(2);
+  await expect(page.locator('.cell[data-id]')).toHaveCount(1);
+});
+
+test('calendar: the file format round-trips and merges', async ({ page }) => {
+  await page.goto(APP);
+  const r = await page.evaluate(() => {
+    const text = '# J\n\n## 2026-12-01 · 10:00 — a\n\nbody\n\n---\n\n# Calendar\n\n- 2026-12-02 · 09:00–10:00 — stand - up\n  where:: zoom\n  note:: bring notes\n- 2026-12-03 — all day thing\n\n# Trash\n\n## 2026-11-01 · 10:00 — gone\ndeleted:: 2026-11-02 10:00\n\nz\n\n---\n';
+    Object.assign(state, parse(text));
+    const out = serialize();
+    // another device added one event; a deleted one must not come back
+    state.purged.add(evSig({ date: '2026-12-09', time: '', title: 'old' }));
+    const added = mergeRemote(out.replace('# Trash', '- 2026-12-05 · 08:00 — new one\n- 2026-12-09 — old\n\n# Trash'));
+    return { same: out === text, entries: state.entries.map(e => e.title + (e.deleted ? '*' : '')), events: state.events.map(v => [v.date, v.time, v.end, v.title, v.where, v.note].join('|')), added };
+  });
+  expect(r.same).toBe(true);
+  expect(r.entries).toEqual(['a', 'gone*']);
+  expect(r.events).toEqual(['2026-12-02|09:00|10:00|stand - up|zoom|bring notes', '2026-12-03|||all day thing||', '2026-12-05|08:00||new one||']);
+  expect(r.added).toBe(1);
+});

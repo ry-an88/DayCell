@@ -113,6 +113,12 @@ In order:
       `focusPrefs()` (`daycell-focus`: list, custom links, timer), `focusConnect()` loads Spotify's iFrame API only
       on click, `makeController()`, `renderFocus()`/`renderFocusLists()`, `spotifyUri()`, `initFocus()`. The card
       `#focusCard` closes with `.closed` (visibility only, so music keeps playing). Never auto-connect on load.
+    - **calendar** (its own section before the command palette): events live in `state.events`
+      (`{ id, date, time, end, title, where, note }`), parsed from / written to a `# Calendar` section (`EVENT_RE`,
+      `eventLine()`, merged by `evSig`). `state.eventDraft` is the open `#eventCell` (`eventCellHtml`, fields by
+      `data-ek`, `newEvent`/`editEvent`/`commitEvent`/`cancelEvent`/`deleteEvent`, `flyToCalendar`). The drawer is
+      `#calDrawer` + `#calScrim` (`CAL`, `openCalendar`/`closeCalendar`, `renderCalendar`, `agendaHtml`; clicks via
+      `data-cday`/`data-cact`/`data-ev`). `calendarLine()` adds the today cell's line. Option A is parked in `docs/designs/`.
     - **import from Day One:** `startImport()` → `#importInput` → `importDayOne(file)`; `unzipJson()` is a tiny zip
       reader (stored or deflate via `DecompressionStream`), `fromDayOne()` maps entries, `localParts()` converts to the
       entry's time zone.
@@ -166,7 +172,7 @@ In order:
   - Screenshots in the browser pane sometimes lag a step behind, so verify with JS measurements.
   - Python's `http.server` occasionally resets a connection and the page half-loads; reload.
 
-## Current state (as of 2026-10-13)
+## Current state (as of 2026-12-18)
 
 - **Done:**
   - notebook UI, trash, autosave, launcher, personality, responsive layout and touch support
@@ -177,9 +183,10 @@ In order:
   - redesign (2026-10-13): warm neutrals, off-white light mode, notebook start screen, motion, plus a ticker line and
     a tiny robot in the today cell, each with an off button
   - installable/offline (manifest, icons, service worker), daily reminder `.ics`, analytics hook (off until set)
-  - landing page, privacy, terms, self-hosted fonts, share image; Node build; CI with 18 smoke tests
+  - landing page, privacy, terms, self-hosted fonts, share image; Node build; CI with 20 smoke tests
   - free streak share image (no entry text) and a free Day One importer (zip or JSON)
   - focus music (2026-11-09): opt-in Spotify embed behind a `focus` pill, with playlists, own links and a focus timer
+  - calendar (2026-12-18, option B): top-bar drawer with mini month + agenda, `+ new event` event cell, `# Calendar` in the file
   - licence: all rights reserved (`LICENSE`); history checked for secrets; file format spec in `docs/`
 - **Not done or not verified:** see `TASKS.md`. Notably: Safari/Firefox and a real iPad,
   the Chrome/Edge file pickers.
