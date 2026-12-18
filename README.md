@@ -102,6 +102,13 @@ Body in markdown: **bold**, lists, - [ ] tasks, `code`, > quotes.
 
 ---
 
+# Calendar
+
+- 2026-12-18 · 19:30–21:30 — Dinner with Sam
+  where:: Dishoom
+  note:: book a table for 2
+- 2026-12-25 — Christmas Day
+
 # Trash
 
 ## 2026-10-01 · 08:30 — An old entry
@@ -113,6 +120,9 @@ Text of the old entry.
 ```
 
 - **Moods:** `rough`, `meh`, `okay`, `good`, `great`.
+- **Calendar:** events are list items under `# Calendar` (after the entries, before the trash): date, optional
+  `from–to` time (none means all day), title, and optional indented `where::` / `note::` lines. Full spec in
+  `docs/file-format.md`.
 - **Hand edits are fine.** Unknown `key:: value` lines stay in the entry body untouched.
 - **Download stamp:** a copy downloaded from the web version gets one hidden line after the title,
   `<!-- daycell:saved 2026-10-07T20:15:00Z -->`. It's used to warn you if you later open an older copy.
@@ -155,6 +165,16 @@ Text of the old entry.
   Closing the card (esc, the arrow or a click elsewhere) keeps the music playing and the pill shows what's on and the
   time left. The playlist, your links, the timer length and the player size are remembered (`daycell-focus`); "connected" never is.
   Hidden in phone layout for now. Also `/music`. How it works: see [Focus music: how it works](#focus-music-how-it-works).
+- **Calendar (2026-12-18, design option B):** a calendar button in the top bar (it shows today's date) opens a
+  drawer from the right: a mini month (dots for events, a small square for days with a journal entry, today
+  filled in) above a timeline agenda of the chosen day and the next days with something on, with a red "now" line
+  and the next event highlighted. Click a day to jump the agenda to it, an event to edit it, the bin to delete it
+  (with undo). Beside **+ new entry** there's **+ new event** (`e`): it opens a `calendar.add(title=…, when=…,
+  where=…, note=…)` cell in the notebook with a live `# in 2h 40m` comment. Shift+Enter (or Enter) sends it to the
+  calendar: the cell disappears, a chip flies up into the calendar button, and the event is saved in the
+  journal's `.md` file (see the file format). The today cell gets a `calendar` line with the next thing this week.
+  Also `c` (calendar), `/calendar` and `/event`. Option A (a big month sheet and a form dialog) is parked in
+  `docs/designs/calendar-option-a/` with notes on switching to it.
 - **Daily prompts:** 30 prompts in a dev-flavoured voice ("if today had a commit message, what would it be?").
   You can shuffle them or use one in a new entry. The prompt row in a new entry has a close button (×) that hides it
   for that entry.
@@ -164,7 +184,7 @@ Text of the old entry.
   - mood trend and top tags
 - **A voice:** playful save messages and streak milestones (3, 7, 14, 30, 50, 100, 365 days).
 - **Command palette** (`/` or Ctrl+K): `/new`, `/prompt`, `/today`, `/random`, `/stats`, `/search`, `/trash`,
-  `/files`, `/theme`, `/save`, `/download`, `/eject`, `/remind`, `/streak`, `/year`, `/import`, `/ticker`, `/bot`, `/music`, `/songs`, and the templates (`/review`,
+  `/files`, `/theme`, `/save`, `/download`, `/eject`, `/remind`, `/calendar`, `/event`, `/streak`, `/year`, `/import`, `/ticker`, `/bot`, `/music`, `/songs`, and the templates (`/review`,
   `/gratitude`, `/retro`, `/standup`, `/decision`).
 - **Works on any screen:** desktop, iPad and phone, with touch-friendly controls. Text fields are 16px so iOS
   doesn't zoom in, and the layout respects the iPhone/iPad home bar. On a phone the editor is compact (date, time and
@@ -179,6 +199,8 @@ Text of the old entry.
 | Key | Does |
 |---|---|
 | `b` | new entry |
+| `e` | new calendar event |
+| `c` | open or close the calendar |
 | `Enter` | edit the selected entry |
 | `Shift+Enter` | commit the cell |
 | `Esc` | leave edit mode |
@@ -317,7 +339,7 @@ only serves DNS in grey-cloud mode and never sees page loads, so its traffic cha
 
 ## Tests
 
-- `npm ci` once, then `npm test`: builds `dist/` and runs the 18 Playwright smoke tests in `tests/smoke.spec.mjs`
+- `npm ci` once, then `npm test`: builds `dist/` and runs the 20 Playwright smoke tests in `tests/smoke.spec.mjs`
   (Chromium). They cover the landing page and legal pages, writing and reloading, no paywall anywhere, journal
   switching, templates and accents, the year view and image, the reminder file, eject, the move from localStorage to
   IndexedDB, opening offline, Day One import (zip and JSON), the streak image and the status cell's spacing, the
@@ -439,6 +461,7 @@ category (year planner, not a markdown journal), but it shares the name: worth i
 | 2026-10-18 | **Compact phone editor + closable prompt row**: × closes the prompt for that entry; on phones the editor is tighter and the page resizes to the space above the keyboard with the editor pinned to the top | Dip: the prompt row isn't always wanted, and on a phone half the new entry was hidden behind the keyboard |
 | 2026-11-09 | **Focus music: Spotify's embed behind a `focus` pill in the top bar** (option A of three mockups: top-bar pill + drop-down card, side-panel tab, pinned notebook cell). Opt-in connect, nothing loads before it, never auto-connects | Dip finds it hard to focus. The iFrame embed needs no developer app or login; the Web Playback SDK would need Premium, OAuth and a server. Mockups in the project files (`focus-player/`) |
 | 2026-10-18 | **Writing box stops growing at a max height** and scrolls inside | Dip: a long entry pushed the rest of the editor (tags, commit) off screen |
+| 2026-12-18 | **Calendar: option B** (agenda drawer + a `calendar.add(...)` event cell), events in a `# Calendar` section of the same `.md` | Dip picked B of three mock-ups; events stay in the user's one file, never as notebook cells. Option A is kept in `docs/designs/calendar-option-a/` to switch to later |
 
 ---
 

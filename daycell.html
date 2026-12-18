@@ -397,6 +397,121 @@ main { min-width: 0; display: flex; flex-direction: column; min-height: 0; }
 .bot .bit { position: absolute; left: 15px; top: 8px; width: 5px; height: 5px; border-radius: 1px; background: var(--accent); pointer-events: none; animation: burst .9s ease-out forwards; }
 @keyframes burst { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(180deg); } }
 
+/* ---------- calendar: menubar button, bottom buttons, today line, event cell, agenda drawer ---------- */
+.calbtn b { position: absolute; left: 0; right: 0; top: 12.5px; font: 700 7.5px/1 var(--mono); text-align: center; pointer-events: none; }
+.calbtn.on { color: var(--accent); background: var(--accent-soft); }
+.calbtn.bump { animation: calbump .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes calbump { 40% { transform: scale(1.25); color: var(--accent); } }
+.add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 0 64px; width: calc(100% - 64px); }
+.add-row .add-cell { margin: 0; width: 100%; min-width: 0; }
+.add-row .add-cell.ev svg { color: var(--accent); }
+.evline { display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap; row-gap: 0; }
+.evline .evt { font: 500 11px var(--mono); padding: 1px 6px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+.evline .w { color: var(--faint); }
+.evline .more { color: var(--faint); text-decoration: underline dotted; text-underline-offset: 3px; }
+.evline .more:hover, .evline .ttl:hover { color: var(--accent); }
+.evline .ttl { color: var(--text); }
+/* the event cell: a calendar.add(...) call that leaves the notebook when you commit it */
+.ecell .box { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ecell .prompt { color: var(--accent); }
+.ecell .head .lbl { font-size: 11.5px; color: var(--faint); }
+.ecell .head .edlbl { color: var(--accent); }
+.ecode { padding: 10px 18px 6px; font: var(--mono-w) 13.5px/2.1 var(--mono); }
+.ecode .kw { color: var(--accent); }
+.ecode .p { color: var(--faint); }
+.ecode .ln { display: flex; align-items: center; flex-wrap: wrap; min-height: 28px; }
+.ecode .k { color: var(--muted); flex: none; width: 84px; padding-left: 22px; }
+.ecode .s { color: var(--amber); display: inline-flex; align-items: center; min-width: 0; max-width: calc(100% - 100px); }
+.ecode input { font: inherit; color: var(--text); background: transparent; border: 0; border-bottom: 1px dashed var(--border-strong); border-radius: 0; padding: 0 2px; outline: none; min-width: 3ch; max-width: 100%; line-height: 1.6; }
+.ecode .s input { color: var(--amber); }
+.ecode input:focus { border-bottom: 1px solid var(--accent); background: var(--accent-soft); }
+.ecode input::placeholder { color: var(--faint); opacity: .7; }
+.ecode input[type="date"] { width: 10em; } .ecode input[type="time"] { width: 6.8em; }
+.ecode .cm { color: var(--faint); margin-left: 10px; }
+.ecode .x { margin: 0 6px; color: var(--faint); }
+.ecell .ef { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 18px 14px; padding-top: 10px; border-top: 1px solid var(--border); font: 11px var(--mono); color: var(--faint); }
+.ecell.shake .box { animation: shake .35s ease; }
+@keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+.flyto { position: fixed; z-index: 90; pointer-events: none; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: var(--accent); color: var(--chrome); font: 500 11.5px var(--mono); white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+/* the drawer */
+.cal-scrim { position: fixed; inset: 0; z-index: 40; background: rgba(10, 12, 16, .38); }
+.cal { position: fixed; top: 10px; right: 10px; bottom: 10px; width: min(520px, calc(100vw - 20px)); z-index: 41; background: var(--chrome); border: 1px solid var(--border); border-radius: 16px; box-shadow: -20px 0 80px rgba(0,0,0,.28); display: flex; flex-direction: column; overflow: hidden; }
+.cal:not([hidden]) { animation: calin .26s cubic-bezier(.2, .9, .3, 1); }
+.cal-scrim:not([hidden]) { animation: fade .2s ease-out; }
+@keyframes calin { from { opacity: 0; transform: translateX(24px) scale(.98); } }
+.cal-hd { display: flex; align-items: center; gap: 4px; padding: 12px 12px 6px 20px; font: 600 12.5px var(--mono); }
+.cal-hd .fnl { display: flex; align-items: center; gap: 8px; }
+.cal-hd .fn { color: var(--accent); }
+.cal-mon { padding: 0 20px 16px; border-bottom: 1px solid var(--border); }
+.cal-mt { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 12px; }
+.cal-mt h3 { margin: 0; font: 600 26px var(--sans); letter-spacing: -.03em; }
+.cal-mt span { font: 12px var(--mono); color: var(--faint); }
+.cal-mg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-mg .h { font: 10.5px var(--mono); color: var(--faint); text-align: center; padding-bottom: 2px; }
+.cal-mg button { aspect-ratio: 1.45; border-radius: 7px; background: var(--surface); border: 1px solid var(--border); display: grid; place-items: center; font: 500 12px var(--mono); color: var(--muted); position: relative; transition: border-color .12s, background .12s; }
+.cal-mg button:hover { border-color: var(--border-strong); }
+.cal-mg button.out { background: none; border-color: transparent; color: var(--faint); opacity: .5; }
+.cal-mg button.has { color: var(--text); }
+.cal-mg button.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.cal-mg button.today { background: var(--text); color: var(--chrome); border-color: var(--text); }
+.cal-mg .dots { position: absolute; bottom: 3px; left: 0; right: 0; display: flex; justify-content: center; gap: 2px; }
+.cal-mg .dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+.cal-mg .dots i.j { background: var(--border-strong); border-radius: 1px; }
+.cal-mg button.today .dots i { background: var(--chrome); }
+.cal-ag { flex: 1; overflow-y: auto; padding: 6px 20px 24px; scrollbar-width: thin; }
+.cal-grp { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 0 12px; padding: 12px 0 4px; }
+.cal-grp .dl { font: 600 12px var(--mono); padding-top: 9px; }
+.cal-grp .dl span { display: block; color: var(--faint); font-weight: 400; font-size: 11px; margin-top: 2px; }
+.cal-grp.t .dl { color: var(--accent); }
+.cal-tl { border-left: 1px solid var(--border); padding-left: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cev { position: relative; padding: 8px 8px 8px 12px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; cursor: pointer; text-align: left; transition: border-color .12s; }
+.cev:hover { border-color: var(--border-strong); }
+.cev::before { content: ""; position: absolute; left: -22px; top: 13px; width: 9px; height: 9px; border-radius: 50%; background: var(--chrome); border: 2px solid var(--border-strong); }
+.cev.next::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.cev.past { opacity: .55; }
+.cev .tm { font: 11.5px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.cev .tt { min-width: 0; }
+.cev b { font: 600 13.5px var(--sans); overflow-wrap: anywhere; }
+.cev .w { font: 11.5px var(--mono); color: var(--faint); margin-left: 6px; overflow-wrap: anywhere; }
+.cev .nt { grid-column: 2 / 3; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.cev.all { background: var(--accent-soft); border-color: transparent; }
+.cev.all b { color: var(--accent); }
+.cev .ea { display: flex; gap: 0; opacity: 0; transition: opacity .12s; align-self: center; }
+.cev:hover .ea, .cev:focus-within .ea { opacity: 1; }
+.cev .ea .ib { width: 24px; height: 24px; }
+.cal-now { display: flex; align-items: center; gap: 8px; font: 600 10.5px var(--mono); color: var(--danger); margin-left: -21px; }
+.cal-now::after { content: ""; flex: 1; height: 1px; background: var(--danger); opacity: .6; }
+.cal-empty { font: 12px var(--mono); color: var(--faint); padding: 8px 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cal-end { font: 11.5px/1.8 var(--mono); color: var(--faint); padding: 18px 0 0 86px; }
+.cal-ft { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--border); font: 11px var(--mono); color: var(--faint); align-items: center; }
+.cal-ft .lg { display: inline-flex; align-items: center; gap: 5px; margin-right: 8px; }
+.cal-ft .lg i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.cal-ft .lg i.j { border-radius: 1px; background: var(--border-strong); }
+@media (max-width: 600px) {
+  .add-row { margin-left: 34px; width: calc(100% - 34px); }
+  .ecode { padding-left: 12px; padding-right: 12px; }
+  .ecode .k { width: 58px; padding-left: 10px; }
+  .ecode .s { max-width: calc(100% - 64px); }
+  .ecell .ef { margin-left: 12px; margin-right: 12px; }
+  .ecell .ef .hint, .ecell .head .edlbl { display: none; }
+  .ecode .cm { flex-basis: 100%; margin-left: 58px; line-height: 1.4; }
+  .cal { top: 0; right: 0; bottom: 0; width: 100vw; border-radius: 0; border: 0; }
+  .cal-hd, .cal-mon { padding-left: 14px; padding-right: 10px; }
+  .cal-ag { padding-left: 14px; padding-right: 12px; }
+  .cal-grp { grid-template-columns: 58px minmax(0, 1fr); gap: 0 10px; }
+  .cev { grid-template-columns: minmax(0, 1fr) auto; }
+  .cev .tm { grid-column: 1; } .cev .tt, .cev .nt { grid-column: 1; }
+  .cev .ea { grid-row: 1 / span 2; grid-column: 2; }
+  .cal-end { padding-left: 68px; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .cal-mg button { aspect-ratio: auto; min-width: 0; min-height: 0; height: 42px; }
+  .cev .ea { opacity: 1; }
+  .cev .ea .ib { width: 34px; height: 34px; }
+  .ecode input { font-size: 16px; }
+  .ecell .ef .hint { display: none; }
+}
+
 /* ---------- motion ---------- */
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } }
@@ -562,6 +677,7 @@ main { min-width: 0; display: flex; flex-direction: column; min-height: 0; }
     <button class="ib" id="ejectBtn" title="Eject journal" hidden></button>
     <div class="grow"></div>
     <div class="kernel" id="kernel"><i class="led"></i><span>idle</span></div>
+    <button class="ib calbtn" id="calBtn" title="Calendar (c)" aria-expanded="false" aria-controls="calDrawer"></button>
     <button class="fpill" id="focusBtn" title="Focus music" aria-expanded="false" aria-controls="focusCard"></button>
     <button class="ib" id="themeBtn" title="Toggle theme"></button>
   </header>
@@ -635,6 +751,8 @@ main { min-width: 0; display: flex; flex-direction: column; min-height: 0; }
     <div class="fc-foot"><span id="fcTimerIcon"></span>focus timer <span id="fcTimers" style="display:flex;gap:6px"></span><span class="grow"></span><button class="btn ghost" id="fcDisconnect">disconnect</button></div>
   </div>
 </div>
+<div class="cal-scrim" id="calScrim" hidden></div>
+<aside class="cal" id="calDrawer" role="dialog" aria-label="Calendar" hidden></aside>
 <div class="toast" id="toast"><span></span><button>undo</button></div>
 <div class="modal" id="modal" hidden>
   <div class="dialog" role="dialog" aria-modal="true">
@@ -674,6 +792,10 @@ const P = {
   pause: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
   timer: '<path d="M10 2h4"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="8"/>',
   up: '<path d="m18 15-6-6-6 6"/>',
+  cal: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  calplus: '<path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/>',
+  left: '<path d="m15 18-6-6 6-6"/>',
+  right: '<path d="m9 18 6-6-6-6"/>',
   image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
 };
 const I = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
@@ -801,6 +923,7 @@ const MD_TYPES = [{ description: 'Markdown', accept: { 'text/markdown': ['.md'] 
 const state = {
   preamble: DEFAULT_PREAMBLE, entries: [], target: null, pending: null, server: null, serverFiles: [],
   selectedId: null, editingId: null, snapshot: null, panel: 'contents', builtPanel: null,
+  events: [], eventDraft: null,
   query: '', purged: new Set(), unsaved: false, saving: false, error: '', localEdits: false, chain: Promise.resolve(),
 };
 const $ = s => document.querySelector(s);
@@ -857,6 +980,12 @@ function ago(s) {
 
    ---
 
+   # Calendar
+   - 2026-12-18 · 19:30–21:30 — Dinner with Sam
+     where:: Dishoom
+     note:: book a table
+   - 2026-12-25 — Christmas Day
+
    # Trash
    ## 2026-09-30 · 08:12 — Old entry
    deleted:: 2026-10-02 21:20
@@ -864,6 +993,10 @@ function ago(s) {
 */
 const HEAD_RE = /^##\s+(\d{4}-\d{2}-\d{2})(?:\s*[·|]\s*(\d{1,2}:\d{2}))?(?:\s*[—–-]\s*(.*?))?\s*$/;
 const TRASH_RE = /^#\s+trash\s*$/i;
+const CAL_RE = /^#\s+calendar\s*$/i;
+// an event: "- date · from–to — title", then indented "where::" / "note::" lines
+const EVENT_RE = /^[-*]\s+(\d{4}-\d{2}-\d{2})(?:\s*[·|]\s*(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?)?\s+[—–-]\s+(.*?)\s*$/;
+const EVENT_META_RE = /^\s+(where|note)::\s*(.*)$/i;
 
 function stripRule(s) {
   s = s.trimEnd();
@@ -872,10 +1005,23 @@ function stripRule(s) {
 }
 
 function parse(text) {
-  const pre = [], entries = [];
-  let cur = null, inTrash = false, savedStamp = null;
+  const pre = [], entries = [], events = [];
+  let cur = null, inTrash = false, inCal = false, ev = null, savedStamp = null;
   for (const line of text.replace(/\r\n?/g, '\n').split('\n')) {
-    if (TRASH_RE.test(line)) { inTrash = true; cur = null; continue; }
+    if (TRASH_RE.test(line)) { inTrash = true; inCal = false; cur = null; continue; }
+    if (CAL_RE.test(line)) { inCal = true; cur = null; ev = null; continue; }
+    if (inCal) {
+      const em = line.match(EVENT_RE), mm = ev && line.match(EVENT_META_RE);
+      if (em) {
+        ev = { id: uid(), date: em[1], time: em[2] ? em[2].padStart(5, '0') : '', end: em[2] && em[3] ? em[3].padStart(5, '0') : '',
+               title: em[4], where: '', note: '' };
+        events.push(ev);
+        continue;
+      }
+      if (mm) { ev[mm[1].toLowerCase()] = mm[2].trim(); continue; }
+      if (!HEAD_RE.test(line)) continue;
+      inCal = false;  // an entry heading after the calendar: back to entries
+    }
     const m = line.match(HEAD_RE);
     if (m) {
       const title = (m[3] || '').trim();
@@ -902,7 +1048,7 @@ function parse(text) {
     e.body = stripRule(e.raw.slice(i).join('\n'));
     delete e.raw;
   }
-  return { preamble: stripRule(pre.join('\n')) || DEFAULT_PREAMBLE, entries, savedStamp };
+  return { preamble: stripRule(pre.join('\n')) || DEFAULT_PREAMBLE, entries, events, savedStamp };
 }
 
 function block(e) {
@@ -913,9 +1059,20 @@ function block(e) {
   return s + '\n' + e.body.trim() + '\n\n---\n\n';
 }
 
+const bySlot = (a, b) => (a.date + ' ' + (a.time || '')).localeCompare(b.date + ' ' + (b.time || ''));
+const oneLine = s => String(s || '').replace(/\s*\n\s*/g, ' ').trim();
+function eventLine(v) {
+  let s = `- ${v.date}${v.time ? ' · ' + v.time + (v.end ? '–' + v.end : '') : ''} — ${oneLine(v.title)}\n`;
+  if (oneLine(v.where)) s += `  where:: ${oneLine(v.where)}\n`;
+  if (oneLine(v.note)) s += `  note:: ${oneLine(v.note)}\n`;
+  return s;
+}
+
 function serialize() {
   let out = state.preamble.trim() + '\n\n';
   out += live().filter(hasContent).map(block).join('');
+  const evs = state.events.filter(v => v.title.trim()).sort(bySlot);
+  if (evs.length) out += '# Calendar\n\n' + evs.map(eventLine).join('') + '\n';
   const t = trashed().filter(hasContent).sort(byOldest);
   if (t.length) out += '# Trash\n\n' + t.map(block).join('');
   return out.trimEnd() + '\n';
@@ -1036,6 +1193,7 @@ const handleTarget = h => ({
   write: async md => { const w = await h.createWritable(); await w.write(md); await w.close(); },
 });
 const entrySig = e => e.date + ' ' + e.time;
+const evSig = v => 'event ' + v.date + ' ' + v.time + ' ' + v.title.trim().toLowerCase();
 function serverTarget(name) {
   const url = '/api/file?name=' + encodeURIComponent(name);
   const t = {
@@ -1075,16 +1233,25 @@ function serverTarget(name) {
 // entries are matched across devices by their date + time; trashed state travels with the file
 function mergeRemote(text) {
   const mine = new Set(state.entries.map(entrySig));
+  const p = parse(text);
   let added = 0;
-  for (const e of parse(text).entries) {
+  for (const e of p.entries) {
     if (mine.has(entrySig(e)) || state.purged.has(entrySig(e))) continue;
     state.entries.push(e);
+    added++;
+  }
+  // events match by date, time and title; deleted ones are remembered so a merge can't bring them back
+  const myEvents = new Set(state.events.map(evSig));
+  for (const v of p.events) {
+    if (myEvents.has(evSig(v)) || state.purged.has(evSig(v))) continue;
+    state.events.push(v);
     added++;
   }
   return added;
 }
 function afterRemoteChange(msg) {
   if (state.editingId) renderPanel(); else renderAll();
+  if (CAL.open) renderCalendar();
   toast(msg);
 }
 // when you come back to this tab/device, pull in anything another device wrote
@@ -1204,7 +1371,7 @@ async function startNew() {
   if (!raw) return;
   await settle();
   let name = safeName(raw);
-  const fresh = { entries: [], preamble: '# ' + name.replace(/\.md$/, '').replace(/[-_]+/g, ' '), selectedId: null, editingId: null, error: '', purged: new Set() };
+  const fresh = { entries: [], events: [], eventDraft: null, preamble: '# ' + name.replace(/\.md$/, '').replace(/[-_]+/g, ' '), selectedId: null, editingId: null, error: '', purged: new Set() };
   if (LIVE_FILES) {
     try {
       const h = await showSaveFilePicker({ suggestedName: name, types: MD_TYPES });
@@ -1231,7 +1398,7 @@ async function startOpen() {
     const [h] = await showOpenFilePicker({ types: MD_TYPES });
     if (await h.requestPermission({ mode: 'readwrite' }) !== 'granted') return;
     await settle();
-    Object.assign(state, { entries: [], preamble: DEFAULT_PREAMBLE, selectedId: null, error: '', purged: new Set() });
+    Object.assign(state, { entries: [], events: [], eventDraft: null, preamble: DEFAULT_PREAMBLE, selectedId: null, error: '', purged: new Set() });
     setMount({ name: h.name, kind: 'handle' });
     await connect(handleTarget(h));
     track('journal-open');
@@ -1300,7 +1467,7 @@ async function eject() {
   const n = live().filter(hasContent).length;
   const snap = { md: serialize(), mount: getMount(), target: state.target, pending: state.pending, handle: state.target && state.target.handle };
   // forget the journal in this browser
-  Object.assign(state, { target: null, pending: null, entries: [], preamble: DEFAULT_PREAMBLE, selectedId: null, editingId: null, error: '' });
+  Object.assign(state, { target: null, pending: null, entries: [], events: [], eventDraft: null, preamble: DEFAULT_PREAMBLE, selectedId: null, editingId: null, error: '' });
   setMount(null);
   if (!isLive) forgetJournal(m.name);
   store.del(STORE_KEY + '-md');
@@ -1388,7 +1555,7 @@ async function switchServerFile(name, { create = false } = {}) {
   if (!/\.md$/i.test(name)) name += '.md';
   if (create && state.serverFiles.includes(name)) create = false;
   exitEdit(false);
-  Object.assign(state, { entries: [], preamble: DEFAULT_PREAMBLE, selectedId: null });
+  Object.assign(state, { entries: [], events: [], eventDraft: null, preamble: DEFAULT_PREAMBLE, selectedId: null });
   await connect(serverTarget(name));
   toast((create ? 'created ' : 'opened ') + name);
 }
@@ -1831,8 +1998,11 @@ function renderCells() {
   if (!l.length) html += `<div class="empty-nb"><div class="big">empty notebook</div><span class="kb-only">press <kbd>b</kbd> or click below</span><span class="touch-only">tap <b>+ new entry</b> below</span> to write your first entry.<br>everything is saved to one markdown file.</div>`;
   else if (!shown) html += `<div class="empty-nb">no cells match “${esc(state.query)}”</div>`;
   if (!q) html += statusCellHtml();
-  if (!q) html += `<button class="add-cell" data-act="new">${I('plus', 14)} new entry <span class="grow"></span><kbd>b</kbd></button>`;
+  if (state.eventDraft) html += eventCellHtml();
+  if (!q) html += `<div class="add-row"><button class="add-cell" data-act="new">${I('plus', 14)} new entry <span class="grow"></span><kbd>b</kbd></button>`
+    + `<button class="add-cell ev" data-act="newEvent">${I('calplus', 14)} new event <span class="grow"></span><kbd>e</kbd></button></div>`;
   box.innerHTML = html;
+  if (state.eventDraft) sizeEventInputs();
   state.flashId = null;  // the commit sweep plays once
   const ed = state.editingId && cellEl(state.editingId);
   if (ed) { grow(ed.querySelector('.f-body')); countWords(); }
@@ -1857,6 +2027,7 @@ function statusCellHtml() {
     <div class="collapse${tk ? '' : ' off'}" id="tickWrap"><div><button class="ticker" id="ticker" data-act="nextLine" title="next line">${tickerHtml()}</button></div></div>
     <div class="out">
       <div>${greeting()} it's ${date}.</div>
+      ${calendarLine()}
       <div><span class="k">streak</span><span class="${s.streak ? 'hi' : ''}">${streakLine(s)}</span>${s.es.length ? `<span class="acts"><button class="ib" data-act="streakCard" title="share image of your streak (no entry text)">${I('image', 13)}</button></span>` : ''}</div>
       <div><span class="k">this week</span>${s.weekEntries} ${s.weekEntries === 1 ? 'entry' : 'entries'} · ${s.weekWords.toLocaleString()} words</div>
       ${otd ? `<div><span class="k">${otdLabel}</span><a href="#" class="lnk" data-act="jump" data-id="${otd.id}">${esc(otd.title || 'untitled')}</a></div>` : ''}
@@ -2065,6 +2236,7 @@ function renderPanelBody() {
         <span>shift+enter</span><span>commit cell</span><span>esc</span><span>exit edit</span>
         <span>↑ ↓ / j k</span><span>move selection</span><span>d d</span><span>move to trash</span>
         <span>ctrl+s</span><span>save now</span><span>/ or ctrl+k</span><span>command palette</span>
+        <span>e</span><span>new event</span><span>c</span><span>calendar</span>
       </div>
       <div class="p-group">format</div>
       <div class="fmt"><b>## 2026-10-02 · 21:14 — Title</b>
@@ -2112,6 +2284,7 @@ function renderChrome() {
   $('#tbRun').disabled = !editing;
   $('#tbTrash').disabled = !state.selectedId;
   if (!editing) $('#sbWords').textContent = '';
+  $('#calBtn').innerHTML = I('cal', 17) + `<b>${+now().date.slice(8)}</b>`;
   setStatus();
 }
 
@@ -2387,7 +2560,7 @@ async function importDayOne(file) {
   if (webMode() && !state.target) {
     // nothing open yet: the import becomes a new journal (the first one is always free)
     const name = uniqueName('day-one.md');
-    Object.assign(state, { entries: [], preamble: '# Day One', selectedId: null, editingId: null, error: '', pending: null, purged: new Set() });
+    Object.assign(state, { entries: [], events: [], eventDraft: null, preamble: '# Day One', selectedId: null, editingId: null, error: '', pending: null, purged: new Set() });
     setMount({ name, kind: 'browser', downloadedHash: null, lastDownload: null, created: new Date().toISOString() });
     state.target = browserTarget(name);
     askPersist();
@@ -2623,10 +2796,251 @@ function initFocus() {
   });
 }
 
+/* ============ calendar: events in a # Calendar section, an event cell and an agenda drawer ============ */
+// events never become notebook cells: the event cell sends them to the calendar and leaves
+const CAL = { open: false, month: '', day: '' };
+const fmtDay = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).toLowerCase();
+const fmtDM = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toLowerCase();
+function dayWord(d) {
+  const t = now().date;
+  return d === t ? 'today' : d === addDays(t, 1) ? 'tomorrow' : d === addDays(t, -1) ? 'yesterday' : fmtDay(d);
+}
+const plusHour = t => pad(Math.min(23, +t.slice(0, 2) + 1)) + t.slice(2);
+const eventEnd = v => v.end || (v.time ? plusHour(v.time) : '24:00');
+const isPast = v => { const n = now(); return v.date < n.date || (v.date === n.date && !!v.time && eventEnd(v) <= n.time); };
+const upcoming = () => state.events.filter(v => v.title.trim() && !isPast(v)).sort(bySlot);
+function untilText(date, time) {
+  if (!date) return '';
+  if (!time) {
+    const days = Math.round((new Date(date + 'T12:00') - new Date(now().date + 'T12:00')) / 864e5);
+    return days === 0 ? 'today' : days === 1 ? 'tomorrow' : days === -1 ? 'yesterday' : days > 0 ? `in ${days} days` : `${-days} days ago`;
+  }
+  const mins = Math.round((new Date(date + 'T' + time) - Date.now()) / 60000), a = Math.abs(mins);
+  if (isNaN(mins)) return '';
+  if (a < 1) return 'now';
+  const span = a < 60 ? `${a}m` : a < 48 * 60 ? `${Math.floor(a / 60)}h${a % 60 ? ' ' + (a % 60) + 'm' : ''}` : `${Math.round(a / 1440)} days`;
+  return mins > 0 ? 'in ' + span : span + ' ago';
+}
+
+// the today cell's calendar line: the next thing coming up this week
+function calendarLine() {
+  const n = now().date, soon = upcoming().filter(v => v.date <= addDays(n, 6));
+  if (!soon.length) return '';
+  const v = soon[0], more = soon.length - 1;
+  const when = v.date === n ? v.time || 'today' : dayWord(v.date) + (v.time ? ' ' + v.time : '');
+  return `<div><span class="k">calendar</span><span class="evline"><span class="evt">${esc(when)}</span><a href="#" class="ttl" data-act="openCal" data-day="${v.date}">${esc(v.title)}</a>${v.where ? `<span class="w">· ${esc(v.where)}</span>` : ''}${more ? `<a href="#" class="more" data-act="openCal">+${more} this week</a>` : ''}</span></div>`;
+}
+
+function eventCellHtml() {
+  const d = state.eventDraft, editing = !!d.id;
+  const str = (k, ph) => `<span class="s">"<input data-ek="${k}" value="${esc(d[k] || '')}" placeholder="${ph}" spellcheck="false" autocomplete="off" aria-label="${k}">"</span>`;
+  return `<div class="cell ecell new" id="eventCell"><div class="prompt">[+]:</div><div class="box">
+    <div class="head"><span class="lbl">${editing ? 'edit event' : 'new event'}</span><span class="edlbl">● calendar only, not the notebook</span>
+      <div class="actions"><button class="ib" data-act="evCancel" title="Cancel (esc)" aria-label="cancel">${I('x', 15)}</button></div></div>
+    <div class="ecode">
+      <div class="ln"><span class="kw">calendar</span>.${editing ? 'update' : 'add'}(</div>
+      <div class="ln"><span class="k">title</span><span class="p">=&nbsp;</span>${str('title', 'what’s happening?')}<span class="p">,</span></div>
+      <div class="ln"><span class="k">when</span><span class="p">=&nbsp;</span><input type="date" data-ek="date" value="${d.date}" aria-label="day"><span class="x">·</span><input type="time" data-ek="time" value="${d.time}" aria-label="from"><span class="x">→</span><input type="time" data-ek="end" value="${d.end}" aria-label="until"><span class="p">,</span><span class="cm" id="evWhen"></span></div>
+      <div class="ln"><span class="k">where</span><span class="p">=&nbsp;</span>${str('where', 'optional')}<span class="p">,</span></div>
+      <div class="ln"><span class="k">note</span><span class="p">=&nbsp;</span>${str('note', 'optional')}</div>
+      <div class="ln">)</div>
+    </div>
+    <div class="ef"><span class="hint">shift+enter sends it to the calendar · esc cancels</span><span class="grow"></span>
+      ${editing ? `<button class="btn ghost danger" data-act="evDelete">${I('trash', 13)} delete</button>` : ''}<button class="btn ghost" data-act="evCancel">cancel</button><button class="btn primary" data-act="evCommit">${I('cal', 13)} ${editing ? 'save event' : 'add to calendar'}</button></div>
+  </div></div>`;
+}
+// string fields grow with what you type, so the closing quote sits right after the text
+function sizeEventInputs() {
+  document.querySelectorAll('#eventCell .s input').forEach(i => { i.style.width = `calc(${(i.value || i.placeholder).length}ch + 6px)`; });
+  const w = $('#evWhen'), d = state.eventDraft;
+  if (w && d) w.textContent = d.date ? `# ${untilText(d.date, d.time)}${d.time ? '' : ' · all day'}` : '';
+}
+function draftFromDom() {
+  const d = state.eventDraft;
+  if (d) document.querySelectorAll('#eventCell [data-ek]').forEach(i => { d[i.dataset.ek] = i.value; });
+  return d;
+}
+function showEventCell() {
+  state.query = '';
+  const f = $('#filterInput'); if (f) f.value = '';
+  renderAll();
+  const c = $('#eventCell');
+  if (!c) return;
+  c.scrollIntoView({ block: 'nearest' });
+  const t = c.querySelector('[data-ek="title"]');
+  t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+}
+function newEvent(date) {
+  if (webMode() && !state.target) return state.pending ? reconnect() : startNew();
+  closeCalendar();
+  exitEdit(false);
+  if (!state.eventDraft) state.eventDraft = { id: null, date: date || now().date, time: '', end: '', title: '', where: '', note: '' };
+  else if (date) state.eventDraft.date = date;
+  showEventCell();
+}
+function editEvent(id) {
+  const v = state.events.find(x => x.id === id);
+  if (!v) return;
+  closeCalendar();
+  exitEdit(false);
+  state.eventDraft = { ...v };
+  showEventCell();
+}
+function commitEvent() {
+  const d = draftFromDom(), c = $('#eventCell');
+  if (!d || !c) return;
+  if (!d.title.trim() || !d.date) {
+    c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+    c.querySelector(d.title.trim() ? '[data-ek="date"]' : '[data-ek="title"]').focus();
+    return toast(d.title.trim() ? 'pick a day for it.' : 'give the event a name first.');
+  }
+  const v = { id: d.id || uid(), date: d.date, time: d.time || '', end: d.time && d.end > d.time ? d.end : '',
+              title: oneLine(d.title), where: oneLine(d.where), note: oneLine(d.note) };
+  const old = d.id && state.events.find(x => x.id === d.id);
+  if (old) Object.assign(old, v); else state.events.push(v);
+  const from = c.querySelector('[data-act="evCommit"]').getBoundingClientRect();
+  state.eventDraft = null;
+  writeFile();
+  renderAll();
+  flyToCalendar(from, v.title);
+  toast(old ? 'event updated.' : `added to calendar · ${dayWord(v.date)}${v.time ? ' ' + v.time : ''}`);
+  botCommit();
+  if (!old) track('event');
+}
+function cancelEvent() {
+  const d = draftFromDom();
+  state.eventDraft = null;
+  renderAll();
+  if (d && !d.id && d.title.trim()) toast('event discarded.', () => { state.eventDraft = d; showEventCell(); });
+}
+function deleteEvent(id) {
+  const v = state.events.find(x => x.id === id);
+  if (!v) return;
+  state.events = state.events.filter(x => x !== v);
+  state.purged.add(evSig(v));
+  if (state.eventDraft && state.eventDraft.id === id) state.eventDraft = null;
+  writeFile(); renderAll();
+  if (CAL.open) renderCalendar();
+  toast('event deleted.', () => {
+    state.purged.delete(evSig(v));
+    state.events.push(v);
+    writeFile(); renderAll();
+    if (CAL.open) renderCalendar();
+  });
+}
+// the committed event flies up into the calendar button
+function flyToCalendar(from, title) {
+  const btn = $('#calBtn'), to = btn.getBoundingClientRect();
+  const bump = () => { btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump'); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !to.width || !from.width || !document.body.animate) return bump();
+  const el = document.createElement('div');
+  el.className = 'flyto';
+  el.innerHTML = I('cal', 13) + esc(title.length > 28 ? title.slice(0, 27) + '…' : title);
+  document.body.append(el);
+  const x0 = from.left + from.width / 2 - el.offsetWidth / 2, y0 = from.top + from.height / 2 - el.offsetHeight / 2;
+  const dx = to.left + to.width / 2 - el.offsetWidth / 2 - x0, dy = to.top + to.height / 2 - el.offsetHeight / 2 - y0;
+  Object.assign(el.style, { left: x0 + 'px', top: y0 + 'px' });
+  const a = el.animate([
+    { transform: 'none', opacity: 1 },
+    { transform: `translate(${dx * .45}px, ${dy * .45 - 50}px) scale(.92)`, opacity: 1, offset: .5 },
+    { transform: `translate(${dx}px, ${dy}px) scale(.2)`, opacity: 0 },
+  ], { duration: 720, easing: 'cubic-bezier(.5, 0, .3, 1)' });
+  a.onfinish = () => { el.remove(); bump(); };
+}
+
+function openCalendar(day) {
+  if (webMode() && !state.target) return toast('start or open a journal first. events live in its file.');
+  const d = day || now().date;
+  Object.assign(CAL, { open: true, day: d, month: d.slice(0, 7) });
+  $('#calDrawer').hidden = $('#calScrim').hidden = false;
+  $('#calBtn').classList.add('on');
+  $('#calBtn').setAttribute('aria-expanded', 'true');
+  renderCalendar();
+  $('#calDrawer [data-cact="close"]').focus({ preventScroll: true });
+}
+function closeCalendar() {
+  if (!CAL.open) return;
+  CAL.open = false;
+  $('#calDrawer').hidden = $('#calScrim').hidden = true;
+  $('#calBtn').classList.remove('on');
+  $('#calBtn').setAttribute('aria-expanded', 'false');
+}
+const toggleCalendar = () => CAL.open ? closeCalendar() : openCalendar();
+
+function renderCalendar() {
+  const today = now().date, [y, m] = CAL.month.split('-').map(Number);
+  const first = CAL.month + '-01', dow = (new Date(first + 'T12:00').getDay() + 6) % 7;
+  const weeks = Math.ceil((dow + new Date(y, m, 0).getDate()) / 7);
+  const entryDays = new Set(live().filter(hasContent).map(e => e.date));
+  const count = {};
+  for (const v of state.events) count[v.date] = (count[v.date] || 0) + 1;
+  let grid = ['m', 't', 'w', 't', 'f', 's', 's'].map(x => `<span class="h">${x}</span>`).join('');
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = addDays(first, i - dow), n = count[d] || 0, j = entryDays.has(d);
+    const cls = [d.slice(0, 7) !== CAL.month && 'out', n && 'has', d === today && 'today', d === CAL.day && 'sel'].filter(Boolean).join(' ');
+    const dots = '<i></i>'.repeat(Math.min(n, 3)) + (j ? '<i class="j"></i>' : '');
+    grid += `<button class="${cls}" data-cday="${d}" title="${fmtDay(d)}${n ? ` · ${n} ${n === 1 ? 'event' : 'events'}` : ''}${j ? ' · journal entry' : ''}">${+d.slice(8)}${dots ? `<span class="dots">${dots}</span>` : ''}</button>`;
+  }
+  const name = new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long' }).toLowerCase();
+  const inMonth = state.events.filter(v => v.date.startsWith(CAL.month)).length;
+  const away = CAL.month !== today.slice(0, 7) || CAL.day !== today;
+  $('#calDrawer').innerHTML = `
+    <div class="cal-hd"><span class="fnl">${I('cal', 14)}<span>${APP.slug}.<span class="fn">calendar</span>()</span></span><span class="grow"></span>
+      <button class="ib" data-cact="prev" title="Previous month" aria-label="previous month">${I('left')}</button><button class="ib" data-cact="next" title="Next month" aria-label="next month">${I('right')}</button><button class="ib" data-cact="close" title="Close (esc)" aria-label="close calendar">${I('x', 15)}</button></div>
+    <div class="cal-mon"><div class="cal-mt"><h3>${name}</h3><span>${y} · ${inMonth} ${inMonth === 1 ? 'event' : 'events'}</span>${away ? `<span class="grow"></span><button class="btn ghost" data-cact="today">today</button>` : ''}</div><div class="cal-mg">${grid}</div></div>
+    <div class="cal-ag">${agendaHtml()}</div>
+    <div class="cal-ft"><span class="lg"><i></i>event</span><span class="lg"><i class="j"></i>journal entry</span><span class="grow"></span><button class="btn primary" data-cact="new">${I('plus', 13)} new event</button></div>`;
+}
+// the agenda: the chosen day (empty or not), then the next days that have something on
+function agendaHtml() {
+  const { date: today, time: t } = now(), from = CAL.day;
+  const later = [...new Set(state.events.filter(v => v.date > from).map(v => v.date))].sort().slice(0, 14);
+  let html = '', nextDone = false;
+  for (const d of [from, ...later]) {
+    const evs = state.events.filter(v => v.date === d).sort(bySlot);
+    const w = dayWord(d), label = ['today', 'tomorrow', 'yesterday'].includes(w) ? w : new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' }).toLowerCase();
+    let tl = '', nowDone = d !== today || !evs.some(v => v.time);
+    for (const v of evs) {
+      if (!nowDone && v.time && v.time > t) { tl += `<div class="cal-now">now ${t}</div>`; nowDone = true; }
+      const past = isPast(v), next = !past && !nextDone && d >= today;
+      if (next) nextDone = true;
+      tl += `<div class="cev${past ? ' past' : ''}${next ? ' next' : ''}${v.time ? '' : ' all'}" data-ev="${v.id}" tabindex="0">
+        <span class="tm">${v.time ? v.time + (v.end ? '–' + v.end : '') : 'all day'}</span>
+        <span class="tt"><b>${esc(v.title)}</b>${v.where ? `<span class="w">${esc(v.where)}</span>` : ''}</span>
+        <span class="ea"><button class="ib" data-cact="edit" title="Edit" aria-label="edit event">${I('pencil', 13)}</button><button class="ib danger" data-cact="del" title="Delete" aria-label="delete event">${I('trash', 13)}</button></span>
+        ${v.note ? `<span class="nt">${esc(v.note)}</span>` : ''}</div>`;
+    }
+    if (!nowDone) tl += `<div class="cal-now">now ${t}</div>`;
+    if (!evs.length) tl = `<div class="cal-empty">nothing planned.<button class="btn" data-cact="new">${I('plus', 13)} add one</button></div>`;
+    html += `<div class="cal-grp${d === today ? ' t' : ''}"><div class="dl">${label}<span>${fmtDM(d)}</span></div><div class="cal-tl">${tl}</div></div>`;
+  }
+  return html + `<div class="cal-end">${later.length ? 'that’s everything coming up.' : 'nothing after this yet.'}<span class="kb-only"> press <kbd>e</kbd> for a new event.</span></div>`;
+}
+$('#calScrim').addEventListener('click', closeCalendar);
+$('#calDrawer').addEventListener('click', ev => {
+  const day = ev.target.closest('[data-cday]');
+  if (day) { CAL.day = day.dataset.cday; CAL.month = CAL.day.slice(0, 7); return renderCalendar(); }
+  const a = ev.target.closest('[data-cact]'), row = ev.target.closest('[data-ev]');
+  const act = a ? a.dataset.cact : row ? 'edit' : null;
+  if (!act) return;
+  const shift = n => { const [y, m] = CAL.month.split('-').map(Number), d = new Date(y, m - 1 + n, 1); CAL.month = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; renderCalendar(); };
+  ({
+    close: () => { closeCalendar(); $('#calBtn').focus(); }, prev: () => shift(-1), next: () => shift(1),
+    today: () => { CAL.day = now().date; CAL.month = CAL.day.slice(0, 7); renderCalendar(); },
+    new: () => newEvent(CAL.day), edit: () => editEvent(row.dataset.ev), del: () => deleteEvent(row.dataset.ev),
+  })[act]();
+});
+$('#calDrawer').addEventListener('keydown', ev => {
+  const row = ev.target.closest && ev.target.closest('[data-ev]');
+  if (row && ev.target === row && ev.key === 'Enter') { ev.preventDefault(); editEvent(row.dataset.ev); }
+});
+
 /* ============ command palette ============ */
 function openPanel(name) { state.panel = name; store.set(STORE_KEY + '-panel', name); renderPanel(); }
 const COMMANDS = [
   { k: 'new', d: 'new entry', run: () => newEntry() },
+  { k: 'event', d: 'new calendar event', run: () => newEvent() },
+  { k: 'calendar', d: 'open the calendar', run: () => openCalendar() },
   { k: 'prompt', d: 'write about today’s prompt', run: () => newEntry(todaysPrompt(state.promptOffset || 0)) },
   { k: 'today', d: 'jump to today’s entry', run: () => {
       const t = live().filter(e => hasContent(e) && e.date === now().date).pop();
@@ -2716,6 +3130,8 @@ $('#cells').addEventListener('click', ev => {
         if (c) c.querySelector('.prompt-line')?.remove();
       },
       jump: () => jumpTo(act.dataset.id),
+      newEvent: () => newEvent(), openCal: () => openCalendar(act.dataset.day),
+      evCommit: commitEvent, evCancel: cancelEvent, evDelete: () => deleteEvent(state.eventDraft.id),
       toggleTicker, toggleBot, poke: pokeBot, nextLine,
       streakCard, importDayOne: startImport,
       templates: () => openPalette('template'),
@@ -2744,6 +3160,7 @@ $('#cells').addEventListener('dblclick', ev => {
   if (cell && !cell.classList.contains('editing') && ev.target.closest('.md')) startEdit(cell.dataset.id);
 });
 $('#cells').addEventListener('input', ev => {
+  if (ev.target.closest('#eventCell')) { draftFromDom(); sizeEventInputs(); return; }
   if (!ev.target.closest('.cell.editing')) return;
   if (ev.target.classList.contains('f-body')) { grow(ev.target); countWords(); if (++BOT.typed % 6 === 0 && !BOT.busy) bot('bob', 300); }
   syncEditor();
@@ -2804,6 +3221,7 @@ $('#toast button').onclick = () => { if (undoFn) undoFn(); undoFn = null; $('#to
 $('#mOk').onclick = () => closeModal(true);
 $('#mInput').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); closeModal(true); } });
 $('#ejectBtn').onclick = eject;
+$('#calBtn').onclick = toggleCalendar;
 $('#filetab').onclick = () => openPanel('files');
 $('#uploadInput').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) openUploaded(f); });
 $('#importInput').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) importDayOne(f); });
@@ -2818,9 +3236,15 @@ document.addEventListener('keydown', ev => {
     return;
   }
   if (!$('#palette').hidden) return;
+  if (k === 'Escape' && CAL.open) { closeCalendar(); $('#calBtn').focus(); return; }
   if (k === 'Escape' && !$('#focusCard').classList.contains('closed')) { toggleFocusCard(false); $('#focusBtn').focus(); return; }
   if ((ev.ctrlKey || ev.metaKey) && k.toLowerCase() === 's') { ev.preventDefault(); $('#tbSave').click(); return; }
   if ((ev.ctrlKey || ev.metaKey) && k.toLowerCase() === 'k') { ev.preventDefault(); openPalette(); return; }
+  if (state.eventDraft && ev.target.closest && ev.target.closest('#eventCell')) {
+    if (k === 'Enter' && (ev.shiftKey || ev.target.tagName === 'INPUT')) { ev.preventDefault(); commitEvent(); }
+    else if (k === 'Escape') { ev.preventDefault(); cancelEvent(); }
+    return;
+  }
   if (state.editingId && ev.target.closest && ev.target.closest('.cell.editing')) {
     if (k === 'Enter' && ev.shiftKey) { ev.preventDefault(); exitEdit(); }
     else if (k === 'Escape') { ev.preventDefault(); exitEdit(); }
@@ -2838,6 +3262,8 @@ document.addEventListener('keydown', ev => {
   else if (k === 'ArrowUp' || k === 'k') { ev.preventDefault(); move(-1); }
   else if (k === 'Enter' && state.selectedId) { ev.preventDefault(); startEdit(state.selectedId); }
   else if (k === 'b' || k === 'a') { ev.preventDefault(); newEntry(); }
+  else if (k === 'e') { ev.preventDefault(); newEvent(); }
+  else if (k === 'c') { ev.preventDefault(); toggleCalendar(); }
   else if (k === 'Delete' && state.selectedId) trash(state.selectedId);
   else if (k === '/') { ev.preventDefault(); openPalette(); }
   else if (k === 'd' && state.selectedId) {

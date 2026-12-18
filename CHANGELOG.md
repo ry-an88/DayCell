@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-18 · calendar
+
+- A calendar button in the top bar (it shows today's date, or press `c`) opens a drawer: a mini month with dots for
+  events and journal days, and an agenda of the chosen day and what's coming, with a "now" line.
+- **+ new event** sits beside **+ new entry** (or press `e`). It opens a `calendar.add(...)` cell for the title, day,
+  time, place and a note; commit it and it flies into the calendar instead of staying in the notebook.
+- Click an event to edit it; delete it with undo. The today cell shows your next event this week.
+- Events are saved in your journal's `.md` file under `# Calendar`, so they travel with it. Also `/calendar`, `/event`.
+
 ## 2026-11-09 · focus music
 
 - A `focus` pill in the top bar opens a small player card. Press **connect spotify** to load Spotify's player; nothing
